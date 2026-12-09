@@ -112,7 +112,7 @@ document.getElementById("bookingForm").addEventListener("submit",async function(
   try{
     const route=await calculatePrice(depart,destination);
     await addDoc(collection(db,"reservations"),{customerName:nom,customerPhone:telephone,date,time:heure,pickup:depart,destination,passengers,notes:message,status:"pending",distanceKm:route.distanceKm,price:route.price,pricePerKm:PRICE_PER_KM,createdAt:serverTimestamp()});
-    alert(`Votre demande de réservation a bien été envoyée. Distance : ${route.distanceKm.toFixed(2).replace('.',',')} km — Tarif : ${route.price.toFixed(2).replace('.',',')} €. D.M. Company vous contactera prochainement.`);
+    alert(`Votre demande de réservation a bien été envoyée. Distance : ${route.distanceKm.toFixed(2).replace('.',',')} km. D.M. Company vous contactera prochainement pour vous transmettre un devis personnalisé.`);
     document.getElementById("bookingForm").reset();
   }catch(error){
     console.error("Erreur réservation :",error);
