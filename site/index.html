@@ -385,6 +385,134 @@ openTour(name);
 });
 
 })();
-</script></body>
+</script>
+<script>
+(function(){
+  const measurementId = "G-77C54CKNBF";
+  const storageKey = "dmcompany-analytics-consent";
+  const translations = {
+    fr: {
+      title: "Respect de votre vie privée",
+      text: "Nous utilisons Google Analytics uniquement avec votre accord afin de comprendre la fréquentation de notre site et d’améliorer nos services. Vous pouvez accepter ou refuser les cookies de mesure d’audience.",
+      accept: "Accepter",
+      reject: "Refuser",
+      manage: "Cookies"
+    },
+    pt: {
+      title: "Respeitamos sua privacidade",
+      text: "Usamos o Google Analytics somente com sua autorização para compreender o uso do site e melhorar nossos serviços. Você pode aceitar ou recusar os cookies de medição de audiência.",
+      accept: "Aceitar",
+      reject: "Recusar",
+      manage: "Cookies"
+    },
+    en: {
+      title: "Your privacy matters",
+      text: "We use Google Analytics only with your permission to understand how visitors use our website and improve our services. You can accept or refuse analytics cookies.",
+      accept: "Accept",
+      reject: "Reject",
+      manage: "Cookies"
+    }
+  };
+  let language = document.documentElement.lang || "fr";
+  function words(){
+    const selected = document.getElementById("languageSelect");
+    const current = selected ? selected.value : language;
+    return translations[current] || translations.fr;
+  }
+  function setConsent(granted){
+    try { localStorage.setItem(storageKey, granted ? "accepted" : "rejected"); } catch(e) {}
+    if (granted) loadAnalytics();
+    render();
+  }
+  let analyticsLoaded = false;
+  function loadAnalytics(){
+    if (analyticsLoaded) {
+      if (window.gtag) window.gtag("consent", "update", {analytics_storage:"granted"});
+      return;
+    }
+    analyticsLoaded = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function(){ window.dataLayer.push(arguments); };
+    window.gtag("consent", "default", {
+      analytics_storage: "denied",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+      wait_for_update: 500
+    });
+    window.gtag("consent", "update", {analytics_storage:"granted"});
+    window.gtag("js", new Date());
+    window.gtag("config", measurementId);
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" + measurementId;
+    document.head.appendChild(script);
+  }
+  const style = document.createElement("style");
+  style.textContent = `
+    #dm-ga-consent-banner{position:fixed;z-index:10000;left:18px;right:18px;bottom:18px;max-width:760px;margin:0 auto;background:#0c0c0c;color:#f7f5ef;border:1px solid #c9a45c;border-radius:10px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.55);font:14px/1.5 Arial,sans-serif}
+    #dm-ga-consent-banner h2{color:#e2c27b;font-size:17px;margin:0 0 7px}
+    #dm-ga-consent-banner p{color:#ddd;margin:0 0 14px}
+    #dm-ga-consent-banner .dm-ga-actions{display:flex;gap:10px;flex-wrap:wrap}
+    #dm-ga-consent-banner button,#dm-ga-cookie-manage{border:1px solid #c9a45c;border-radius:5px;padding:10px 16px;font-weight:700;cursor:pointer}
+    #dm-ga-consent-banner .dm-ga-accept{background:#c9a45c;color:#080808}
+    #dm-ga-consent-banner .dm-ga-reject{background:transparent;color:#e2c27b}
+    #dm-ga-cookie-manage{position:fixed;z-index:9998;right:14px;bottom:14px;background:#0c0c0c;color:#e2c27b;font-size:11px;padding:7px 10px}
+    @media(max-width:600px){#dm-ga-consent-banner{left:10px;right:10px;bottom:10px;padding:15px}#dm-ga-consent-banner .dm-ga-actions button{flex:1}}
+  `;
+  document.head.appendChild(style);
+  function render(){
+    const existing = document.getElementById("dm-ga-consent-banner");
+    if (existing) existing.remove();
+    const manage = document.getElementById("dm-ga-cookie-manage");
+    if (manage) manage.remove();
+    let choice = null;
+    try { choice = localStorage.getItem(storageKey); } catch(e) {}
+    if (choice === "accepted") { loadAnalytics(); return; }
+    if (choice === "rejected") {
+      const small = document.createElement("button");
+      small.id = "dm-ga-cookie-manage";
+      small.type = "button";
+      small.textContent = words().manage;
+      small.addEventListener("click", showBanner);
+      document.body.appendChild(small);
+      return;
+    }
+    showBanner();
+  }
+  function showBanner(){
+    const old = document.getElementById("dm-ga-consent-banner");
+    if (old) old.remove();
+    const small = document.getElementById("dm-ga-cookie-manage");
+    if (small) small.remove();
+    const w = words();
+    const banner = document.createElement("section");
+    banner.id = "dm-ga-consent-banner";
+    banner.setAttribute("role","dialog");
+    banner.setAttribute("aria-label",w.title);
+    banner.innerHTML = '<h2></h2><p></p><div class="dm-ga-actions"><button type="button" class="dm-ga-accept"></button><button type="button" class="dm-ga-reject"></button></div>';
+    banner.querySelector("h2").textContent = w.title;
+    banner.querySelector("p").textContent = w.text;
+    banner.querySelector(".dm-ga-accept").textContent = w.accept;
+    banner.querySelector(".dm-ga-reject").textContent = w.reject;
+    banner.querySelector(".dm-ga-accept").addEventListener("click",function(){setConsent(true);});
+    banner.querySelector(".dm-ga-reject").addEventListener("click",function(){setConsent(false);});
+    document.body.appendChild(banner);
+  }
+  const languageSelect = document.getElementById("languageSelect");
+  if (languageSelect) languageSelect.addEventListener("change",function(){
+    if (document.getElementById("dm-ga-consent-banner")) showBanner();
+    else {
+      const manage = document.getElementById("dm-ga-cookie-manage");
+      if (manage) manage.textContent = words().manage;
+    }
+  });
+  let saved = null;
+  try { saved = localStorage.getItem(storageKey); } catch(e) {}
+  if (saved === "accepted") loadAnalytics();
+  render();
+})();
+</script>
+</body>
 </html>
 <!-- Bruges gallery deployment refresh -->
