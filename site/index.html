@@ -422,6 +422,7 @@ openTour(name);
   function setConsent(granted){
     try { localStorage.setItem(storageKey, granted ? "accepted" : "rejected"); } catch(e) {}
     if (granted) loadAnalytics();
+    else if (window.gtag) window.gtag("consent", "update", {analytics_storage:"denied"});
     render();
   }
   let analyticsLoaded = false;
@@ -468,8 +469,8 @@ openTour(name);
     if (manage) manage.remove();
     let choice = null;
     try { choice = localStorage.getItem(storageKey); } catch(e) {}
-    if (choice === "accepted") { loadAnalytics(); return; }
-    if (choice === "rejected") {
+    if (choice === "accepted") loadAnalytics();
+    if (choice === "accepted" || choice === "rejected") {
       const small = document.createElement("button");
       small.id = "dm-ga-cookie-manage";
       small.type = "button";
