@@ -108,26 +108,15 @@ document.getElementById("bookingForm").addEventListener("submit",async function(
   e.preventDefault();
   const button=this.querySelector('button[type="submit"]');
   const nom=document.getElementById("nom").value.trim(),telephone=document.getElementById("telephone").value.trim(),date=document.getElementById("date").value,heure=document.getElementById("heure").value,depart=document.getElementById("depart").value.trim(),destination=document.getElementById("destination").value.trim(),passengers=document.getElementById("passengers").value,message=document.getElementById("message").value.trim();
-  if(button){button.disabled=true;button.textContent='ENVOI DE VOTRE DEMANDE…'}
-  const lang=document.getElementById("languageSelect")?.value||"fr";
-  const successMessages={
-    fr:"Votre demande de devis a bien été envoyée. D.M. Company vous contactera prochainement avec une proposition personnalisée.",
-    pt:"Sua solicitação de orçamento foi enviada com sucesso. A D.M. Company entrará em contato em breve com uma proposta personalizada.",
-    en:"Your quote request has been sent successfully. D.M. Company will contact you shortly with a personalised offer."
-  };
-  const errorMessages={
-    fr:"Impossible d'envoyer votre demande. Vérifiez les adresses et réessayez.",
-    pt:"Não foi possível enviar sua solicitação. Verifique os endereços e tente novamente.",
-    en:"We couldn't send your request. Please check the addresses and try again."
-  };
+  if(button){button.disabled=true;button.textContent='CALCUL DE LA DISTANCE…'}
   try{
     const route=await calculatePrice(depart,destination);
-    await addDoc(collection(db,"reservations"),{customerName:nom,customerPhone:telephone,date,time:heure,pickup:depart,destination,passengers,notes:message,status:"pending",distanceKm:route.distanceKm,price:route.price,pricePerKm:PRICE_PER_KM,requestType:"quote",createdAt:serverTimestamp()});
-    alert(successMessages[lang]||successMessages.fr);
+    await addDoc(collection(db,"reservations"),{customerName:nom,customerPhone:telephone,date,time:heure,pickup:depart,destination,passengers,notes:message,status:"pending",distanceKm:route.distanceKm,price:route.price,pricePerKm:PRICE_PER_KM,createdAt:serverTimestamp()});
+    alert(`Votre demande de réservation a bien été envoyée. Distance : ${route.distanceKm.toFixed(2).replace('.',',')} km — Tarif : ${route.price.toFixed(2).replace('.',',')} €. D.M. Company vous contactera prochainement.`);
     document.getElementById("bookingForm").reset();
   }catch(error){
-    console.error("Erreur demande de devis :",error);
-    alert(errorMessages[lang]||errorMessages.fr);
+    console.error("Erreur réservation :",error);
+    alert("Impossible de calculer la distance ou d'envoyer la réservation. Vérifiez les adresses et réessayez.");
   }finally{
     if(button){button.disabled=false;button.textContent='ENVOYER MA DEMANDE'}
   }
