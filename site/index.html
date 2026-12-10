@@ -47,6 +47,20 @@ footer{padding:45px 0 25px;border-top:1px solid var(--border);background:#030303
 
 .tour-gallery{margin-top:22px}.tour-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tour-gallery-item{border:1px solid rgba(212,175,55,.45);border-radius:6px;overflow:hidden;background:#151515;cursor:zoom-in;padding:0;text-align:left;color:#ddd}.tour-gallery-item img{display:block;width:100%;height:118px;object-fit:cover}.tour-gallery-item span{display:block;padding:7px 8px 2px;font-size:11px}.tour-gallery-item .tour-photo-credit{display:block;padding:0 8px 7px;font-size:9px;color:#b6a77a}.tour-gallery-item .tour-photo-credit a{color:inherit;text-decoration:underline}.tour-lightbox{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:24px}.tour-lightbox.open{display:flex}.tour-lightbox img{max-width:95vw;max-height:88vh;object-fit:contain;border:1px solid var(--gold)}.tour-lightbox button{position:absolute;right:24px;top:14px;background:none;border:0;color:var(--gold2);font-size:38px}@media(max-width:600px){.tour-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tour-gallery-item img{height:105px}}.tour-modal{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;padding:18px}.tour-modal.open{display:flex}.tour-modal-panel{position:relative;width:min(760px,100%);max-height:88vh;overflow:auto;background:#0d0d0d;border:1px solid var(--gold);border-radius:8px;padding:30px;text-align:left;box-shadow:0 25px 80px #000}.tour-modal-close{position:absolute;right:14px;top:10px;border:0;background:none;color:var(--gold2);font-size:28px;cursor:pointer}.tour-modal h2{color:var(--gold2);font-size:27px;margin:0 38px 5px 0}.tour-modal .tour-subtitle{color:#c9c5bd;margin-bottom:18px}.tour-modal .tour-duration{display:inline-block;color:#111;background:var(--gold2);padding:6px 11px;border-radius:3px;font-size:12px;font-weight:bold;margin-bottom:20px}.tour-modal h3{font-size:13px;letter-spacing:1px;color:var(--gold2);margin:17px 0 5px;text-transform:uppercase}.tour-modal p,.tour-modal li{color:#d0ccc4;font-size:14px;line-height:1.65}.tour-modal ul{padding-left:20px}.tour-modal .tour-modal-actions{margin-top:24px}.tour-modal .tour-modal-note{font-size:11px;color:#888;margin-top:14px}@media(max-width:600px){.tour-modal-panel{padding:23px 18px}.tour-modal h2{font-size:23px}}
 </style>
+<!-- Google Ads tag -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18623732948"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('consent', 'default', {
+    analytics_storage: 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied'
+  });
+  gtag('config', 'AW-18623732948');
+</script>
 </head>
 <body>
 <header><div class="container nav"><a href="#accueil" class="logo">D.M. COMPANY<span>VTC PARTICULIER PREMIUM</span></a><nav><a href="#accueil">Accueil</a><a href="#services">Nos services</a><a href="#aeroports">Aéroports</a><a href="#reservation">Devis</a><a href="#contact">Contact</a><a href="#reservation" class="nav-wa">Demander un devis</a></nav><div class="language-switch" aria-label="Choose language">
@@ -434,22 +448,8 @@ openTour(name);
       return;
     }
     analyticsLoaded = true;
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function(){ window.dataLayer.push(arguments); };
-    window.gtag("consent", "default", {
-      analytics_storage: "denied",
-      ad_storage: "denied",
-      ad_user_data: "denied",
-      ad_personalization: "denied",
-      wait_for_update: 500
-    });
     window.gtag("consent", "update", {analytics_storage:"granted"});
-    window.gtag("js", new Date());
     window.gtag("config", measurementId);
-    const script = document.createElement("script");
-    script.async = true;
-    script.src = "https://www.googletagmanager.com/gtag/js?id=" + measurementId;
-    document.head.appendChild(script);
   }
   const style = document.createElement("style");
   style.textContent = `
