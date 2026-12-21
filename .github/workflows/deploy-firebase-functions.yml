@@ -24,11 +24,15 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Install function dependencies
         working-directory: functions
         run: npm install
+
+      - name: Check function JavaScript syntax
+        working-directory: functions
+        run: node --check index.js
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
