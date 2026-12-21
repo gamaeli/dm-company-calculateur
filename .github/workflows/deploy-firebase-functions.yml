@@ -43,4 +43,4 @@ jobs:
         run: npm install --global firebase-tools
 
       - name: Deploy Cloud Functions
-        run: firebase deploy --only functions --project dm-company-efc01 --non-interactive
+        run: firebase deploy --only functions --project dm-company-efc01 --non-interactive --force
