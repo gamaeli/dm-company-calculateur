@@ -133,6 +133,8 @@ document.getElementById("bookingForm").addEventListener("submit",async function(
   e.preventDefault();
   const button=this.querySelector('button[type="submit"]');
   const nom=document.getElementById("nom").value.trim();
+  const customerEmail=document.getElementById("email").value.trim();
+  const language=document.getElementById("languageSelect")?.value||"fr";
   const telephone=document.getElementById("telephone").value.trim();
   const countryCode=document.getElementById("phoneCountry")?.value||"";
   const nationalPhone=telephone.replace(/\D/g,"").replace(/^0+/,"");
@@ -147,8 +149,8 @@ document.getElementById("bookingForm").addEventListener("submit",async function(
   if(button){button.disabled=true;button.textContent="CALCUL DE LA DISTANCE…";}
   try{
     const route=await calculatePrice(depart,destination);
-    await addDoc(collection(db,"reservations"),{customerName:nom,customerPhone,date,time:heure,pickup:depart,destination,passengers,notes:message,status:"pending",distanceKm:route.distanceKm,price:route.price,pricePerKm:PRICE_PER_KM,createdAt:serverTimestamp()});
-    alert("Votre demande de réservation a bien été envoyée. Distance : "+route.distanceKm.toFixed(2).replace(".",",")+" km — Tarif : "+route.price.toFixed(2).replace(".",",")+" €. D.M. Company vous contactera prochainement.");
+    await addDoc(collection(db,"reservations"),{customerName:nom,customerEmail,language,customerPhone,date,time:heure,pickup:depart,destination,passengers,notes:message,status:"pending",distanceKm:route.distanceKm,price:route.price,pricePerKm:PRICE_PER_KM,createdAt:serverTimestamp()});
+    alert("Votre demande de réservation a bien été envoyée. Distance : "+route.distanceKm.toFixed(2).replace(".",",")+" km. D.M. Company vous contactera prochainement.");
     document.getElementById("bookingForm").reset();
   }catch(error){
     console.error("Erreur réservation :",error);
