@@ -34,32 +34,36 @@ jobs:
           if start == -1 or end == -1:
               raise SystemExit('Bloc Firebase introuvable dans site/index.html')
 
-          new_module = r'''<script type="module">
+          new_module = r'''
+          <script type="module">
           import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
           import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
           const firebaseConfig={apiKey:"AIzaSyCYcpKVa67-b1whsW3XFFvtTsto472Q_oc",authDomain:"dm-company-efc01.firebaseapp.com",projectId:"dm-company-efc01",storageBucket:"dm-company-efc01.firebasestorage.app",messagingSenderId:"374303883452",appId:"1:374303883452:web:01d04dae50f2464e6e10b9"};
           const app=initializeApp(firebaseConfig),db=getFirestore(app);
           const PRICE_PER_KM=2.5;
+          const GOOGLE_MAPS_API_KEY="AIzaSyA4kab5FyuqPAKrpS4rLx3ZE5mLLfTjCaE";
           let mapsPromise=null;
-          function loadGoogleMaps(){
-            if(window.google&&window.google.maps)return Promise.resolve();
+          window.dmLoadGoogleMaps=function(){
+            if(window.google&&window.google.maps&&window.google.maps.importLibrary)return Promise.resolve(window.google.maps);
             if(mapsPromise)return mapsPromise;
             mapsPromise=new Promise((resolve,reject)=>{
-              const script=document.createElement('script');
-              script.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent('AIzaSyA4kab5FyuqPAKrpS4rLx3ZE5mLLfTjCaE')+'&v=weekly';
-              script.async=true;script.defer=true;script.onload=resolve;script.onerror=()=>reject(new Error("Google Maps n'a pas pu être chargé."));
+              const script=document.createElement("script");
+              script.src="https://maps.googleapis.com/maps/api/js?key="+encodeURIComponent(GOOGLE_MAPS_API_KEY)+"&v=weekly&libraries=places";
+              script.async=true;script.defer=true;
+              script.onload=()=>window.google&&window.google.maps?resolve(window.google.maps):reject(new Error("Google Maps n'a pas été initialisé."));
+              script.onerror=()=>reject(new Error("Google Maps n'a pas pu être chargé."));
               document.head.appendChild(script);
             });
             return mapsPromise;
-          }
+          };
           async function calculatePrice(depart,destination){
-            await loadGoogleMaps();
+            const maps=await window.dmLoadGoogleMaps();
             return new Promise((resolve,reject)=>{
-              const service=new google.maps.DistanceMatrixService();
-              service.getDistanceMatrix({origins:[depart],destinations:[destination],travelMode:google.maps.TravelMode.DRIVING,unitSystem:google.maps.UnitSystem.METRIC},(response,status)=>{
-                if(status!=='OK'){reject(new Error('Distance impossible à calculer.'));return;}
-                const element=response?.rows?.[0]?.elements?.[0];
-                if(!element||element.status!=='OK'||!element.distance?.value){reject(new Error('Distance impossible à calculer.'));return;}
+              const service=new maps.DistanceMatrixService();
+              service.getDistanceMatrix({origins:[depart],destinations:[destination],travelMode:maps.TravelMode.DRIVING,unitSystem:maps.UnitSystem.METRIC},(response,status)=>{
+                if(status!=="OK"){reject(new Error("Distance impossible à calculer : "+status));return;}
+                const element=response&&response.rows&&response.rows[0]&&response.rows[0].elements&&response.rows[0].elements[0];
+                if(!element||element.status!=="OK"||!element.distance||!element.distance.value){reject(new Error("Distance impossible à calculer."));return;}
                 const distanceKm=Math.round((element.distance.value/1000)*100)/100;
                 const price=Math.round(distanceKm*PRICE_PER_KM*100)/100;
                 resolve({distanceKm,price});
@@ -69,21 +73,33 @@ jobs:
           document.getElementById("bookingForm").addEventListener("submit",async function(e){
             e.preventDefault();
             const button=this.querySelector('button[type="submit"]');
-            const nom=document.getElementById("nom").value.trim(),telephone=document.getElementById("telephone").value.trim(),date=document.getElementById("date").value,heure=document.getElementById("heure").value,depart=document.getElementById("depart").value.trim(),destination=document.getElementById("destination").value.trim(),passengers=document.getElementById("passengers").value,message=document.getElementById("message").value.trim();
-            if(button){button.disabled=true;button.textContent='CALCUL DE LA DISTANCE…'}
+            const nom=document.getElementById("nom").value.trim();
+            const telephone=document.getElementById("telephone").value.trim();
+            const countryCode=document.getElementById("phoneCountry")?.value||"";
+            const nationalPhone=telephone.replace(/\D/g,"").replace(/^0+/,"");
+            const customerPhone=countryCode?countryCode+nationalPhone:telephone;
+            const date=document.getElementById("date").value;
+            const heure=document.getElementById("heure").value;
+            const depart=document.getElementById("depart").value.trim();
+            const destination=document.getElementById("destination").value.trim();
+            const passengers=document.getElementById("passengers").value;
+            const message=document.getElementById("message").value.trim();
+            if(!nationalPhone){alert("Veuillez saisir un numéro de téléphone valide.");return;}
+            if(button){button.disabled=true;button.textContent="CALCUL DE LA DISTANCE…";}
             try{
               const route=await calculatePrice(depart,destination);
-              await addDoc(collection(db,"reservations"),{customerName:nom,customerPhone:telephone,date,time:heure,pickup:depart,destination,passengers,notes:message,status:"pending",distanceKm:route.distanceKm,price:route.price,pricePerKm:PRICE_PER_KM,createdAt:serverTimestamp()});
-              alert(`Votre demande de réservation a bien été envoyée. Distance : ${route.distanceKm.toFixed(2).replace('.',',')} km — Tarif : ${route.price.toFixed(2).replace('.',',')} €. D.M. Company vous contactera prochainement.`);
+              await addDoc(collection(db,"reservations"),{customerName:nom,customerPhone,date,time:heure,pickup:depart,destination,passengers,notes:message,status:"pending",distanceKm:route.distanceKm,price:route.price,pricePerKm:PRICE_PER_KM,createdAt:serverTimestamp()});
+              alert("Votre demande de réservation a bien été envoyée. Distance : "+route.distanceKm.toFixed(2).replace(".",",")+" km — Tarif : "+route.price.toFixed(2).replace(".",",")+" €. D.M. Company vous contactera prochainement.");
               document.getElementById("bookingForm").reset();
             }catch(error){
               console.error("Erreur réservation :",error);
               alert("Impossible de calculer la distance ou d'envoyer la réservation. Vérifiez les adresses et réessayez.");
             }finally{
-              if(button){button.disabled=false;button.textContent='ENVOYER MA DEMANDE'}
+              if(button){button.disabled=false;button.textContent="ENVOYER MA DEMANDE";}
             }
           });
-          </script>'''
+          </script>
+          '''
           text = text[:start] + new_module + text[end+9:]
           site.write_text(text, encoding='utf-8')
 
